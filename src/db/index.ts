@@ -71,10 +71,14 @@ function currentDatabase(): Database {
       workerConnections.set(context.ctx, connection);
       const requestPool = connection.pool;
       const requestContext = context.ctx;
-      after(async () => {
-        await requestPool.end();
-        workerConnections.delete(requestContext);
-      });
+      try {
+        after(async () => {
+          await requestPool.end();
+          workerConnections.delete(requestContext);
+        });
+      } catch {
+        /* Outside Next.js request scope; pool closes via idleTimeoutMillis. */
+      }
     }
     return connection.db;
   }
@@ -83,9 +87,13 @@ function currentDatabase(): Database {
     globalDb.vipecamConnection = nodeConnection;
   return nodeConnection.db;
 }
+const dbMetadata = { fullSchema: schema, schema: undefined };
 // Resolve lazily so a build never opens a database connection or embeds credentials.
 export const db = new Proxy({} as Database, {
   get(_target, property) {
+    // Allow ORM adapters (e.g. Better Auth's drizzleAdapter) to inspect schema metadata
+    // without opening a DB connection or calling Next.js after() during module load.
+    if (property === "_") return dbMetadata;
     const target = currentDatabase();
     const value = Reflect.get(target, property, target);
     return typeof value === "function" ? value.bind(target) : value;

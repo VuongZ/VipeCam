@@ -16,72 +16,96 @@ function validPhone(value: unknown) {
     });
   return parsed.data;
 }
-export const auth = betterAuth({
-  database: drizzleAdapter(db, { provider: "pg", schema }),
-  baseURL: process.env.BETTER_AUTH_URL,
-  // The local dev server is bound to 127.0.0.1; accept both loopback names.
-  trustedOrigins:
-    process.env.NODE_ENV === "development"
-      ? ["http://localhost:3000", "http://127.0.0.1:3000"]
-      : [],
-  secret: process.env.BETTER_AUTH_SECRET,
-  emailAndPassword: {
-    enabled: true,
-    minPasswordLength: 10,
-    maxPasswordLength: 128,
-  },
-  databaseHooks: {
+function createAuth() {
+  return betterAuth({
+    database: drizzleAdapter(db, { provider: "pg", schema }),
+    baseURL: process.env.BETTER_AUTH_URL,
+    // The local dev server is bound to 127.0.0.1; accept both loopback names.
+    trustedOrigins:
+      process.env.NODE_ENV === "development"
+        ? ["http://localhost:3000", "http://127.0.0.1:3000"]
+        : [],
+    secret: process.env.BETTER_AUTH_SECRET,
+    advanced: {
+      ipAddress: {
+        ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"],
+      },
+    },
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 10,
+      maxPasswordLength: 128,
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (data) => ({
+            data: {
+              ...data,
+              name: z.string().trim().min(1).max(250).parse(data.name),
+              // Existing accounts stay nullable; all newly registered customers must supply Zalo.
+              ...(data.role === "ADMIN"
+                ? {}
+                : { phone: validPhone(data.phone) }),
+            },
+          }),
+        },
+        update: {
+          before: async (data) => ({
+            data: {
+              ...data,
+              ...(data.name === undefined
+                ? {}
+                : { name: z.string().trim().min(1).max(250).parse(data.name) }),
+              ...(data.phone === undefined
+                ? {}
+                : { phone: validPhone(data.phone) }),
+            },
+          }),
+        },
+      },
+    },
     user: {
-      create: {
-        before: async (data) => ({
-          data: {
-            ...data,
-            name: z.string().trim().min(1).max(250).parse(data.name),
-            // Existing accounts stay nullable; all newly registered customers must supply Zalo.
-            ...(data.role === "ADMIN" ? {} : { phone: validPhone(data.phone) }),
-          },
-        }),
-      },
-      update: {
-        before: async (data) => ({
-          data: {
-            ...data,
-            ...(data.name === undefined
-              ? {}
-              : { name: z.string().trim().min(1).max(250).parse(data.name) }),
-            ...(data.phone === undefined
-              ? {}
-              : { phone: validPhone(data.phone) }),
-          },
-        }),
+      additionalFields: {
+        role: {
+          type: "string",
+          required: false,
+          defaultValue: "CUSTOMER",
+          input: false,
+        },
+        phone: { type: "string", required: false },
       },
     },
-  },
-  user: {
-    additionalFields: {
-      role: {
-        type: "string",
-        required: false,
-        defaultValue: "CUSTOMER",
-        input: false,
+    rateLimit: {
+      enabled: true,
+      storage: "database",
+      window: 60,
+      max: 60,
+      customRules: {
+        "/sign-in/email": { window: 60, max: 8 },
+        "/sign-up/email": { window: 60, max: 5 },
       },
-      phone: { type: "string", required: false },
     },
+    plugins: [nextCookies()],
+  });
+}
+type Auth = ReturnType<typeof createAuth>;
+let authInstance: Auth | undefined;
+export function getAuth(): Auth {
+  authInstance ??= createAuth();
+  return authInstance;
+}
+// Lazily initialize Better Auth inside request scope so module loading in Cloudflare Workers
+// never touches DB/env before Next.js request async storage is active.
+export const auth = new Proxy({} as Auth, {
+  get(_target, property) {
+    const target = getAuth();
+    const value = Reflect.get(target, property, target);
+    return typeof value === "function" ? value.bind(target) : value;
   },
-  rateLimit: {
-    enabled: true,
-    storage: "database",
-    window: 60,
-    max: 60,
-    customRules: {
-      "/sign-in/email": { window: 60, max: 8 },
-      "/sign-up/email": { window: 60, max: 5 },
-    },
-  },
-  plugins: [nextCookies()],
 });
 export async function getSession() {
-  return auth.api.getSession({ headers: await headers() });
+  return getAuth().api.getSession({ headers: await headers() });
 }
 export async function requireUser() {
   const session = await getSession();
