@@ -1,20 +1,30 @@
-import { SiFacebook, SiTiktok } from "@icons-pack/react-simple-icons";
+import {
+  SiFacebook,
+  SiInstagram,
+  SiTiktok,
+} from "@icons-pack/react-simple-icons";
 import { socialUrl } from "@/validators";
+
+const DEFAULT_INSTAGRAM_URL =
+  "https://www.instagram.com/vipecamfilm?avpt=MWtrYWN6cGpkeGNscg%3D%3D&utm_source=qr";
 
 type Props = {
   facebookUrl?: string | null;
   tiktokUrl?: string | null;
+  instagramUrl?: string | null;
   compact?: boolean;
 };
 
 export function SocialLinks({
   facebookUrl,
   tiktokUrl,
+  instagramUrl = DEFAULT_INSTAGRAM_URL,
   compact = false,
 }: Props) {
   const links = [
     { label: "Facebook", url: facebookUrl, icon: SiFacebook },
     { label: "TikTok", url: tiktokUrl, icon: SiTiktok },
+    { label: "Instagram", url: instagramUrl, icon: SiInstagram },
   ].flatMap(({ url, ...link }) => {
     const parsed = socialUrl.safeParse(url ?? "");
     return parsed.success && parsed.data ? [{ ...link, url: parsed.data }] : [];
