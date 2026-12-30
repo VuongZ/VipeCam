@@ -24,7 +24,7 @@ export const getCategories = cache(() =>
   db
     .select()
     .from(categories)
-    .where(and(eq(categories.isActive, true), eq(categories.icon, "Camera")))
+    .where(eq(categories.isActive, true))
     .orderBy(asc(categories.displayOrder)),
 );
 export const getCatalog = cache(async (slug?: string) => {
@@ -36,7 +36,6 @@ export const getCatalog = cache(async (slug?: string) => {
       and(
         eq(cameras.isActive, true),
         eq(categories.isActive, true),
-        eq(categories.icon, "Camera"),
         slug ? eq(cameras.slug, slug) : undefined,
       ),
     )
