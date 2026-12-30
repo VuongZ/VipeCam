@@ -6,6 +6,20 @@ export function todayInVietnam() {
     day: "2-digit",
   }).format(new Date());
 }
+export function monthsAgoInVietnam(
+  months: number,
+  fromDate = todayInVietnam(),
+) {
+  const [year, month, day] = fromDate.split("-").map(Number);
+  const totalMonths = year * 12 + (month - 1) - months;
+  const targetYear = Math.floor(totalMonths / 12);
+  const targetMonthIndex = ((totalMonths % 12) + 12) % 12;
+  const lastDay = new Date(
+    Date.UTC(targetYear, targetMonthIndex + 1, 0),
+  ).getUTCDate();
+  const targetDay = Math.min(day, lastDay);
+  return `${targetYear}-${String(targetMonthIndex + 1).padStart(2, "0")}-${String(targetDay).padStart(2, "0")}`;
+}
 export function rentalDays(start: string, end: string) {
   return Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1;
 }

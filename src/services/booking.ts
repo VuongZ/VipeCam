@@ -2,6 +2,7 @@ import {
   and,
   eq,
   inArray,
+  lt,
   lte,
   gte,
   ne,
@@ -22,6 +23,7 @@ import {
 import { bookingSchema } from "@/validators";
 import {
   BookingError,
+  monthsAgoInVietnam,
   rentalDays,
   todayInVietnam,
   transitions,
@@ -287,4 +289,26 @@ export async function getRentals(userId?: string, limit?: number) {
     phone: row.phone,
     items: byRental.get(row.rental.id) || [],
   }));
+}
+const cleanableStatuses: (typeof rentals.$inferSelect.status)[] = [
+  "COMPLETED",
+  "CANCELLED",
+  "PENDING",
+];
+export async function cleanupExpiredRentals(months = 2) {
+  const cutoffDate = monthsAgoInVietnam(months);
+  const deleted = await db
+    .delete(rentals)
+    .where(
+      and(
+        inArray(rentals.status, cleanableStatuses),
+        lt(rentals.endDate, cutoffDate),
+      ),
+    )
+    .returning({ id: rentals.id, rentalCode: rentals.rentalCode });
+  return {
+    cutoffDate,
+    deletedCount: deleted.length,
+    rentalCodes: deleted.map((r) => r.rentalCode),
+  };
 }
