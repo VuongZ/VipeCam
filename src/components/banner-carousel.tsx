@@ -46,9 +46,6 @@ export function BannerCarousel({
       />
       <div className="hero-shade" />
       <div className="hero-content">
-        <span className="hero-kicker">
-          <span /> THUÊ THIẾT BỊ · THỎA SỨC SÁNG TẠO
-        </span>
         <h1>{banner.title}</h1>
         <p>{banner.subtitle}</p>
         <Link className="button button-primary" href={banner.linkUrl}>
