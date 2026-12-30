@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
 import { notifyNewBooking } from "@/lib/telegram";
 import { createBooking } from "@/services/booking";
+import { BookingError } from "@/services/booking-rules";
 import { ZodError } from "zod";
 export async function bookCamera(input: unknown) {
   try {
@@ -28,13 +29,15 @@ export async function bookCamera(input: unknown) {
     revalidatePath("/admin");
     return { code: rental.rentalCode };
   } catch (error) {
+    if (error instanceof ZodError) {
+      return { error: error.issues[0].message };
+    }
+    if (error instanceof BookingError) {
+      return { error: error.message };
+    }
+    console.error("[bookCamera] unexpected error:", error);
     return {
-      error:
-        error instanceof ZodError
-          ? error.issues[0].message
-          : error instanceof Error && !("query" in error)
-            ? error.message
-            : "Không thể đặt thuê. Vui lòng thử lại.",
+      error: "Đặt thuê không thành công. Vui lòng thử lại sau.",
     };
   }
 }

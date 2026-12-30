@@ -21,6 +21,7 @@ import {
 } from "@/db/schema";
 import { bookingSchema } from "@/validators";
 import {
+  BookingError,
   rentalDays,
   todayInVietnam,
   transitions,
@@ -107,7 +108,7 @@ export async function getAvailability(
 export async function createBooking(userId: string, raw: unknown) {
   const input = bookingSchema.parse(raw);
   if (input.startDate < todayInVietnam())
-    throw new Error("Ngày nhận không được ở quá khứ.");
+    throw new BookingError("Ngày nhận không được ở quá khứ.");
   return db.transaction(async (tx) => {
     // Serialize this customer's pending-order limit across different cameras.
     await tx
@@ -125,7 +126,7 @@ export async function createBooking(userId: string, raw: unknown) {
       !camera.isActive ||
       ["MAINTENANCE", "INACTIVE"].includes(camera.status)
     )
-      throw new Error(unavailableMessage);
+      throw new BookingError(unavailableMessage);
     const [category] = await tx
       .select()
       .from(categories)
@@ -135,7 +136,7 @@ export async function createBooking(userId: string, raw: unknown) {
           eq(categories.isActive, true),
         ),
       );
-    if (!category) throw new Error(unavailableMessage);
+    if (!category) throw new BookingError(unavailableMessage);
     const [price] = await tx
       .select()
       .from(rentalPrices)
@@ -151,7 +152,7 @@ export async function createBooking(userId: string, raw: unknown) {
       !price ||
       rentalDays(input.startDate, input.endDate) !== price.durationDays
     )
-      throw new Error("Khoảng ngày cần khớp với gói thuê đã chọn.");
+      throw new BookingError("Khoảng ngày cần khớp với gói thuê đã chọn.");
     if (
       (await remaining(
         tx,
@@ -161,19 +162,19 @@ export async function createBooking(userId: string, raw: unknown) {
         camera.quantity,
       )) < input.quantity
     )
-      throw new Error(unavailableMessage);
+      throw new BookingError(unavailableMessage);
     const [pending] = await tx
       .select({ count: sql<number>`count(*)::int` })
       .from(rentals)
       .where(and(eq(rentals.userId, userId), eq(rentals.status, "PENDING")));
     if (pending.count >= 10)
-      throw new Error(
+      throw new BookingError(
         "Bạn đã có 10 đơn chờ xác nhận. Vui lòng liên hệ cửa hàng.",
       );
     const subtotal = price.price * input.quantity,
       deposit = camera.deposit * input.quantity;
     if (subtotal + deposit > 2000000000)
-      throw new Error("Đơn vượt hạn mức. Vui lòng liên hệ cửa hàng.");
+      throw new BookingError("Đơn vượt hạn mức. Vui lòng liên hệ cửa hàng.");
     const [rental] = await tx
       .insert(rentals)
       .values({

@@ -48,3 +48,10 @@ export const transitions: Record<string, string[]> = {
 };
 export const unavailableMessage =
   "Máy hiện không còn trống trong khoảng thời gian bạn chọn.";
+
+export class BookingError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "BookingError";
+  }
+}

@@ -75,6 +75,8 @@ export async function sendTelegramMessage(text: string) {
 
   await Promise.all(
     chatIds.map(async (chatId) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
       try {
         const res = await fetch(url, {
           method: "POST",
@@ -85,16 +87,20 @@ export async function sendTelegramMessage(text: string) {
             parse_mode: "HTML",
             disable_web_page_preview: true,
           }),
-          signal: AbortSignal.timeout(5000),
+          signal: controller.signal,
         });
         if (!res.ok) {
           console.error(
             `[telegram] sendMessage failed (${res.status}):`,
             await res.text().catch(() => ""),
           );
+        } else {
+          await res.body?.cancel();
         }
       } catch (error) {
         console.error("[telegram] sendMessage error:", error);
+      } finally {
+        clearTimeout(timer);
       }
     }),
   );
