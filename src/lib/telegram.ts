@@ -109,3 +109,62 @@ export async function sendTelegramMessage(text: string) {
 export async function notifyNewBooking(order: NewBookingNotification) {
   await sendTelegramMessage(formatBookingMessage(order));
 }
+
+export async function sendTelegramDocument(file: {
+  filename: string;
+  content: Uint8Array;
+  mimeType: string;
+  caption?: string;
+}) {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const rawChatIds = process.env.TELEGRAM_CHAT_ID?.trim();
+  if (!token || !rawChatIds) {
+    throw new Error(
+      "Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID for Telegram document upload.",
+    );
+  }
+
+  const chatIds = rawChatIds
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+  if (!chatIds.length) {
+    throw new Error("TELEGRAM_CHAT_ID is empty.");
+  }
+
+  const url = `https://api.telegram.org/bot${token}/sendDocument`;
+
+  for (const chatId of chatIds) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      const form = new FormData();
+      form.append("chat_id", chatId);
+      if (file.caption) {
+        form.append("caption", file.caption);
+        form.append("parse_mode", "HTML");
+      }
+      const bytes = new Uint8Array(file.content);
+      form.append(
+        "document",
+        new Blob([bytes], { type: file.mimeType }),
+        file.filename,
+      );
+
+      const res = await fetch(url, {
+        method: "POST",
+        body: form,
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        const body = await res.text().catch(() => "");
+        throw new Error(
+          `Telegram sendDocument failed (${res.status}) for chat ${chatId}: ${body}`,
+        );
+      }
+      await res.body?.cancel();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}

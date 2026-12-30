@@ -1,5 +1,6 @@
 import {
   and,
+  asc,
   eq,
   inArray,
   lt,
@@ -295,20 +296,65 @@ const cleanableStatuses: (typeof rentals.$inferSelect.status)[] = [
   "CANCELLED",
   "PENDING",
 ];
-export async function cleanupExpiredRentals(months = 2) {
+export async function findExpiredRentals(months = 2) {
   const cutoffDate = monthsAgoInVietnam(months);
-  const deleted = await db
-    .delete(rentals)
+  const rows = await db
+    .select({
+      rental: rentals,
+      customerName: user.name,
+      email: user.email,
+      phone: user.phone,
+    })
+    .from(rentals)
+    .innerJoin(user, eq(user.id, rentals.userId))
     .where(
       and(
         inArray(rentals.status, cleanableStatuses),
         lt(rentals.endDate, cutoffDate),
       ),
     )
-    .returning({ id: rentals.id, rentalCode: rentals.rentalCode });
+    .orderBy(asc(rentals.endDate), asc(rentals.createdAt));
+  if (!rows.length) return { cutoffDate, rentals: [] };
+  const items = await db
+    .select()
+    .from(rentalItems)
+    .where(
+      inArray(
+        rentalItems.rentalId,
+        rows.map((r) => r.rental.id),
+      ),
+    );
+  const byRental = new Map<string, typeof items>();
+  for (const item of items) {
+    const group = byRental.get(item.rentalId) || [];
+    group.push(item);
+    byRental.set(item.rentalId, group);
+  }
   return {
     cutoffDate,
-    deletedCount: deleted.length,
-    rentalCodes: deleted.map((r) => r.rentalCode),
+    rentals: rows.map((row) => ({
+      ...row.rental,
+      customerName: row.customerName,
+      email: row.email,
+      phone: row.phone,
+      items: byRental.get(row.rental.id) || [],
+    })),
+  };
+}
+export async function deleteRentalsByIds(ids: string[]) {
+  if (!ids.length) return 0;
+  const deleted = await db
+    .delete(rentals)
+    .where(inArray(rentals.id, ids))
+    .returning({ id: rentals.id });
+  return deleted.length;
+}
+export async function cleanupExpiredRentals(months = 2) {
+  const { cutoffDate, rentals: expired } = await findExpiredRentals(months);
+  const deletedCount = await deleteRentalsByIds(expired.map((r) => r.id));
+  return {
+    cutoffDate,
+    deletedCount,
+    rentalCodes: expired.map((r) => r.rentalCode),
   };
 }
