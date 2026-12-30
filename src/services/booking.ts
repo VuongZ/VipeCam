@@ -187,17 +187,20 @@ export async function createBooking(userId: string, raw: unknown) {
         note: input.note,
       })
       .returning();
-    await tx.insert(rentalItems).values({
-      rentalId: rental.id,
-      cameraId: camera.id,
-      rentalPriceId: price.id,
-      cameraName: camera.name,
-      priceName: price.name,
-      quantity: input.quantity,
-      unitPrice: price.price,
-      totalPrice: subtotal,
-    });
-    return rental;
+    const [item] = await tx
+      .insert(rentalItems)
+      .values({
+        rentalId: rental.id,
+        cameraId: camera.id,
+        rentalPriceId: price.id,
+        cameraName: camera.name,
+        priceName: price.name,
+        quantity: input.quantity,
+        unitPrice: price.price,
+        totalPrice: subtotal,
+      })
+      .returning();
+    return { ...rental, item };
   });
 }
 export async function changeRentalStatus(
