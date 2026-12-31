@@ -1,4 +1,6 @@
 import { betterAuth } from "better-auth";
+import { getSessionCookie } from "better-auth/cookies";
+import { cache } from "react";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
@@ -90,13 +92,9 @@ function createAuth() {
   });
 }
 type Auth = ReturnType<typeof createAuth>;
-let authInstance: Auth | undefined;
-export function getAuth(): Auth {
-  authInstance ??= createAuth();
-  return authInstance;
-}
-// Lazily initialize Better Auth inside request scope so module loading in Cloudflare Workers
-// never touches DB/env before Next.js request async storage is active.
+// Better Auth retains its async initialization promise. Never share a failed
+// initialization or the first request's context across Worker requests.
+export const getAuth = cache(createAuth);
 export const auth = new Proxy({} as Auth, {
   get(_target, property) {
     const target = getAuth();
@@ -104,9 +102,13 @@ export const auth = new Proxy({} as Auth, {
     return typeof value === "function" ? value.bind(target) : value;
   },
 });
-export async function getSession() {
-  return getAuth().api.getSession({ headers: await headers() });
-}
+// Layout and page share one verification per render. Cookie presence alone
+// never grants access: Better Auth verifies the signature and stored session.
+export const getSession = cache(async () => {
+  const requestHeaders = await headers();
+  if (!getSessionCookie(requestHeaders)) return null;
+  return getAuth().api.getSession({ headers: requestHeaders });
+});
 export async function requireUser() {
   const session = await getSession();
   if (!session) redirect("/login");
