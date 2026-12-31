@@ -273,16 +273,19 @@ export function BookingForm({
           </p>
         )}
       </div>
-      <div className="mobile-booking">
-        <div>
-          <small>Tổng tiền gồm cọc</small>
-          <strong>{money(total)}</strong>
+      {price && (
+        <div className="mobile-booking">
+          <div>
+            <small>
+              Tiền thuê · {price.durationDays} ngày × {quantity}
+            </small>
+            <strong>{money(price.price * quantity)}</strong>
+          </div>
+          <a className="button button-primary" href="#booking">
+            Chọn lịch <CalendarDays size={17} />
+          </a>
         </div>
-        <Button disabled={pending || blocked || checking} onClick={submit}>
-          {pending ? "Đang gửi…" : "Đặt thuê"}
-          <ArrowRight size={17} />
-        </Button>
-      </div>
+      )}
     </>
   );
 }

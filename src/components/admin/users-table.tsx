@@ -44,14 +44,14 @@ export function UsersTable({
               {filtered.map((u) => (
                 <tr key={u.id}>
                   <td>{u.name}</td>
-                  <td>{u.email}</td>
-                  <td>{u.phone || "Chưa cập nhật"}</td>
-                  <td>
+                  <td data-label="Email">{u.email}</td>
+                  <td data-label="Số Zalo">{u.phone || "Chưa cập nhật"}</td>
+                  <td data-label="Vai trò">
                     <span className="badge">
                       {u.role === "ADMIN" ? "Quản trị viên" : "Khách hàng"}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Ngày tạo">
                     {new Intl.DateTimeFormat("vi-VN").format(u.createdAt)}
                   </td>
                 </tr>

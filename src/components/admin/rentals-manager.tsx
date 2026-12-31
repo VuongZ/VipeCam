@@ -33,7 +33,7 @@ export function RentalsManager({ rentals }: { rentals: RentalRow[] }) {
     <>
       <div className="admin-heading">
         <h1>Đơn thuê</h1>
-        <span className="text-muted text-sm">{rentals.length} đơn</span>
+        <span className="text-muted text-sm">{rows.length} đơn</span>
       </div>
       <div className="admin-toolbar">
         <input
@@ -75,24 +75,28 @@ export function RentalsManager({ rentals }: { rentals: RentalRow[] }) {
                     <strong>{r.rentalCode}</strong>
                     <small>{r.customerName}</small>
                   </td>
-                  <td>
-                    {r.items.map((i) => (
-                      <p key={i.id}>
-                        {i.cameraName} × {i.quantity}
-                      </p>
-                    ))}
+                  <td data-label="Thiết bị">
+                    <div>
+                      {r.items.map((i) => (
+                        <p key={i.id}>
+                          {i.cameraName} × {i.quantity}
+                        </p>
+                      ))}
+                    </div>
                   </td>
-                  <td>
-                    {dateLabel(r.startDate)}
-                    <small>{dateLabel(r.endDate)}</small>
+                  <td data-label="Nhận → trả">
+                    <div>
+                      {dateLabel(r.startDate)}
+                      <small>{dateLabel(r.endDate)}</small>
+                    </div>
                   </td>
-                  <td>{money(r.totalAmount)}</td>
-                  <td>
+                  <td data-label="Tổng tiền">{money(r.totalAmount)}</td>
+                  <td data-label="Trạng thái">
                     <span className={`badge badge-${r.status}`}>
                       {statusLabels[r.status]}
                     </span>
                   </td>
-                  <td>
+                  <td className="admin-actions">
                     <Button
                       variant="ghost"
                       size="icon"
@@ -100,6 +104,7 @@ export function RentalsManager({ rentals }: { rentals: RentalRow[] }) {
                       onClick={() => setSelected(r.id)}
                     >
                       <Eye size={19} />
+                      <span className="md:hidden">Xem chi tiết</span>
                     </Button>
                   </td>
                 </tr>

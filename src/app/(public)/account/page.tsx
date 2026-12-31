@@ -6,7 +6,7 @@ export default async function Account() {
   const user = await requireUser();
   return (
     <div className="container page-space">
-      <div className="section-heading">
+      <div className="section-heading account-heading">
         <div>
           <span className="eyebrow">TÀI KHOẢN CỦA BẠN</span>
           <h1>Xin chào, {user.name}.</h1>

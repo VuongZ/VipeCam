@@ -53,6 +53,7 @@ export default async function Dashboard() {
     { title: "Đơn đang thuê", value: counts[0].renting },
     {
       title: "Doanh thu đơn hoàn thành",
+      note: "Chỉ tính tiền thuê, không bao gồm tiền cọc.",
       value: money(Number(counts[0].revenue)),
     },
     { title: "Tổng khách hàng", value: customers[0].count },
@@ -61,21 +62,22 @@ export default async function Dashboard() {
     <>
       <div className="admin-heading">
         <div>
-          <span className="eyebrow">TỔNG QUAN CỬA HÀNG</span>
-          <h1>Dashboard</h1>
+          <span className="eyebrow">QUẢN TRỊ CỬA HÀNG</span>
+          <h1>Tổng quan</h1>
         </div>
         <Link href="/admin/rentals" className="button button-primary">
           Quản lý đơn thuê
         </Link>
       </div>
-      <p className="text-muted text-sm">
-        Doanh thu chỉ tính tiền thuê của đơn hoàn thành, không bao gồm tiền cọc.
-      </p>
       <div className="stats-grid">
         {stats.map((s) => (
-          <div className="stat-card" key={s.title}>
+          <div
+            className={s.note ? "stat-card stat-revenue" : "stat-card"}
+            key={s.title}
+          >
             <p>{s.title}</p>
             <strong>{s.value}</strong>
+            {s.note && <small>{s.note}</small>}
           </div>
         ))}
       </div>
@@ -99,10 +101,10 @@ export default async function Dashboard() {
               {recent.slice(0, 8).map((r) => (
                 <tr key={r.id}>
                   <td>{r.rentalCode}</td>
-                  <td>{r.customerName}</td>
-                  <td>{dateLabel(r.startDate)}</td>
-                  <td>{money(r.totalAmount)}</td>
-                  <td>
+                  <td data-label="Khách hàng">{r.customerName}</td>
+                  <td data-label="Ngày nhận">{dateLabel(r.startDate)}</td>
+                  <td data-label="Tổng tiền">{money(r.totalAmount)}</td>
+                  <td data-label="Trạng thái">
                     <span className={`badge badge-${r.status}`}>
                       {statusLabels[r.status]}
                     </span>

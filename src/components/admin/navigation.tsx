@@ -1,7 +1,16 @@
 "use client";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Menu,
   LayoutDashboard,
   Camera,
   Grid2X2,
@@ -12,17 +21,19 @@ import {
   Users,
   Settings,
 } from "lucide-react";
-const links = [
+const shortcuts = [
+  { href: "/admin", label: "Tổng quan", icon: LayoutDashboard },
+  { href: "/admin/rentals", label: "Đơn thuê", icon: ClipboardList },
+  { href: "/admin/cameras", label: "Máy ảnh", icon: Camera },
+];
+const more = [
   {
     href: "/admin/rental-policies",
     label: "Quy định thuê máy",
     icon: ClipboardList,
   },
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/cameras", label: "Máy ảnh", icon: Camera },
   { href: "/admin/categories", label: "Danh mục", icon: Grid2X2 },
   { href: "/admin/prices", label: "Giá thuê", icon: Tags },
-  { href: "/admin/rentals", label: "Đơn thuê", icon: ClipboardList },
   { href: "/admin/feedbacks", label: "Feedback", icon: MessageSquare },
   { href: "/admin/banners", label: "Banner", icon: Image },
   { href: "/admin/users", label: "Người dùng", icon: Users },
@@ -30,39 +41,46 @@ const links = [
 ];
 export function AdminNavigation({ mobile = false }: { mobile?: boolean }) {
   const path = usePathname();
-  const router = useRouter();
-  if (mobile)
+  const [open, setOpen] = useState(false);
+  const current = path === "/admin/images" ? "/admin/cameras" : path;
+  function renderLink({ href, label, icon: Icon }: (typeof shortcuts)[number]) {
     return (
-      <select
-        aria-label="Điều hướng quản trị"
-        className="admin-mobile-nav"
-        value={path === "/admin/images" ? "/admin/cameras" : path}
-        onChange={(e) => router.push(e.target.value)}
+      <Link
+        href={href}
+        key={href}
+        aria-current={current === href ? "page" : undefined}
+        onClick={() => setOpen(false)}
       >
-        {links.map((l) => (
-          <option key={l.href} value={l.href}>
-            {l.label}
-          </option>
-        ))}
-      </select>
+        <Icon size={20} aria-hidden />
+        {label}
+      </Link>
     );
+  }
+  if (!mobile)
+    return (
+      <nav aria-label="Quản trị">{[...shortcuts, ...more].map(renderLink)}</nav>
+    );
+
   return (
-    <nav aria-label="Quản trị">
-      {links.map(({ href, label, icon: Icon }) => (
-        <Link
-          href={href}
-          key={href}
-          aria-current={
-            path === href ||
-            (href === "/admin/cameras" && path === "/admin/images")
-              ? "page"
-              : undefined
+    <nav className="admin-mobile-nav" aria-label="Điều hướng quản trị">
+      {shortcuts.map(renderLink)}
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger
+          className={
+            more.some((link) => link.href === current) ? "is-active" : undefined
           }
         >
-          <Icon size={19} />
-          {label}
-        </Link>
-      ))}
+          <Menu size={20} aria-hidden />
+          Menu
+        </SheetTrigger>
+        <SheetContent className="admin-menu">
+          <SheetTitle className="text-xl font-semibold">Quản trị</SheetTitle>
+          <SheetDescription className="sr-only">
+            Các mục quản lý khác
+          </SheetDescription>
+          <nav aria-label="Các mục khác">{more.map(renderLink)}</nav>
+        </SheetContent>
+      </Sheet>
     </nav>
   );
 }

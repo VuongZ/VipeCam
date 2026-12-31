@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Store } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { AdminNavigation } from "@/components/admin/navigation";
@@ -27,9 +27,15 @@ export default async function AdminLayout({
         </Link>
       </aside>
       <main id="main-content" className="admin-main">
-        <Link className="mobile-admin-title logo" href="/">
-          <BrandLogo />
-        </Link>
+        <div className="mobile-admin-title">
+          <Link href="/admin" className="logo">
+            <BrandLogo />
+          </Link>
+          <Link className="button button-ghost" href="/">
+            <Store size={17} />
+            Cửa hàng
+          </Link>
+        </div>
         <AdminNavigation mobile />
         {children}
       </main>

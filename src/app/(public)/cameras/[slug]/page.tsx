@@ -51,47 +51,49 @@ export default async function Detail({ params }: Props) {
         <span>{camera.name}</span>
       </div>
       <div className="detail-grid">
-        <div>
+        <div className="detail-media">
           <Gallery images={camera.images} name={camera.name} />
-          <div className="detail-copy">
-            <h2 className="text-xl mb-4">Một chút về {camera.name}</h2>
-            {camera.description}
+          <div className="detail-description">
+            <div className="detail-copy">
+              <h2 className="text-xl mb-4">Một chút về {camera.name}</h2>
+              {camera.description}
+            </div>
+            <h2 className="text-xl">Thông số kỹ thuật</h2>
+            <dl className="spec-list">
+              {Object.entries(camera.specifications).map(([key, value]) => (
+                <div key={key}>
+                  <dt>{key}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {camera.recipeImages.length > 0 && (
+              <section
+                className="camera-recipe-section"
+                aria-labelledby="camera-recipe-title"
+              >
+                <h2 id="camera-recipe-title" className="text-xl mb-3">
+                  Công thức chỉnh màu cho {camera.name}
+                </h2>
+                <p className="text-sm text-muted mb-4">
+                  Tham khảo thiết lập riêng cho máy ảnh này. Chạm vào ảnh để
+                  phóng to và xem toàn bộ công thức.
+                </p>
+                <RentalPolicyGallery
+                  imageLabel="công thức"
+                  rows={camera.recipeImages.map((image, index) => ({
+                    ...image,
+                    title: `${camera.name} — Công thức chỉnh màu ${index + 1}`,
+                  }))}
+                />
+              </section>
+            )}
+            <Link href="/quy-dinh-thue" className="text-primary text-sm">
+              Xem chính sách thuê & điều khoản →
+            </Link>
           </div>
-          <h2 className="text-xl">Thông số kỹ thuật</h2>
-          <dl className="spec-list">
-            {Object.entries(camera.specifications).map(([key, value]) => (
-              <div key={key}>
-                <dt>{key}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          {camera.recipeImages.length > 0 && (
-            <section
-              className="camera-recipe-section"
-              aria-labelledby="camera-recipe-title"
-            >
-              <h2 id="camera-recipe-title" className="text-xl mb-3">
-                Công thức chỉnh màu cho {camera.name}
-              </h2>
-              <p className="text-sm text-muted mb-4">
-                Tham khảo thiết lập riêng cho máy ảnh này. Chạm vào ảnh để phóng
-                to và xem toàn bộ công thức.
-              </p>
-              <RentalPolicyGallery
-                imageLabel="công thức"
-                rows={camera.recipeImages.map((image, index) => ({
-                  ...image,
-                  title: `${camera.name} — Công thức chỉnh màu ${index + 1}`,
-                }))}
-              />
-            </section>
-          )}
-          <Link href="/quy-dinh-thue" className="text-primary text-sm">
-            Xem chính sách thuê & điều khoản →
-          </Link>
         </div>
-        <div>
+        <div className="detail-summary">
           <span className="eyebrow">
             {camera.brand} / {camera.model}
           </span>
@@ -99,9 +101,6 @@ export default async function Detail({ params }: Props) {
           <p className="text-muted text-sm mb-4">{camera.shortDescription}</p>
           <div className="flex gap-3 flex-wrap">
             <span className="badge">{statusLabels[camera.status]}</span>
-            <span className="text-sm text-muted">
-              Chưa có đánh giá riêng cho thiết bị
-            </span>
           </div>
           <BookingForm
             key={camera.id}

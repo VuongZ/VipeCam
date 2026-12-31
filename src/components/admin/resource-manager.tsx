@@ -93,7 +93,7 @@ export function ResourceManager({
         </Button>
       </div>
       {resource === "cameras" && (
-        <div className="flex gap-3 mb-5">
+        <div className="admin-camera-links flex gap-3 mb-5">
           <Link className="button button-outline" href="/admin/images">
             Quản lý ảnh
           </Link>
@@ -175,7 +175,7 @@ export function ResourceManager({
               {visible.map((row) => (
                 <tr key={row.id}>
                   {config.columns.map((col) => (
-                    <td key={col.key}>
+                    <td key={col.key} data-label={col.label}>
                       {value(row, col)}
                       {resource === "cameras" && col.key === "name" && (
                         <div className="flex gap-3 mt-2">
@@ -195,7 +195,7 @@ export function ResourceManager({
                       )}
                     </td>
                   ))}
-                  <td>
+                  <td className="admin-actions">
                     <div className="table-actions">
                       <Button
                         variant="ghost"
@@ -207,6 +207,7 @@ export function ResourceManager({
                         }}
                       >
                         <Pencil size={17} />
+                        <span className="md:hidden">Chỉnh sửa</span>
                       </Button>
                       <Confirm
                         onConfirm={() =>
@@ -236,6 +237,7 @@ export function ResourceManager({
                           disabled={pending}
                         >
                           <Trash2 size={17} className="text-red-600" />
+                          <span className="md:hidden">Xóa</span>
                         </Button>
                       </Confirm>
                     </div>
