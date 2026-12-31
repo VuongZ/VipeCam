@@ -124,6 +124,7 @@ export const cameras = pgTable(
     categoryId: uuid("category_id")
       .notNull()
       .references(() => categories.id, { onDelete: "restrict" }),
+    displayOrder: integer("display_order").default(100).notNull(),
     isFeatured: boolean("is_featured").default(false).notNull(),
     isActive: boolean("is_active").default(true).notNull(),
     ...times(),

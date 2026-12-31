@@ -52,7 +52,8 @@ function CatalogInner({ cameras, categories }: Props) {
               ? price(b) - price(a)
               : sort === "name"
                 ? a.name.localeCompare(b.name)
-                : Number(b.isFeatured) - Number(a.isFeatured);
+                : Number(b.isFeatured) - Number(a.isFeatured) ||
+                  a.displayOrder - b.displayOrder;
         }),
     [cameras, q, category, brand, max, available, sort],
   );

@@ -103,6 +103,13 @@ export const resources: Record<string, Resource> = {
         ],
       },
       {
+        key: "displayOrder",
+        label: "Thứ tự hiển thị",
+        type: "number",
+        default: 100,
+        hint: "Số nhỏ hiển thị trước (mặc định 100). Ví dụ đặt 1, 2, 3 để đưa lên đầu.",
+      },
+      {
         key: "isFeatured",
         label: "Thiết bị nổi bật",
         type: "boolean",
@@ -114,6 +121,7 @@ export const resources: Record<string, Resource> = {
       { key: "name", label: "Thiết bị" },
       { key: "brand", label: "Hãng" },
       { key: "categoryId", label: "Danh mục", type: "category" },
+      { key: "displayOrder", label: "Thứ tự" },
       { key: "quantity", label: "Số lượng" },
       { key: "status", label: "Tình trạng", type: "status" },
       { key: "isActive", label: "Hiển thị", type: "boolean" },

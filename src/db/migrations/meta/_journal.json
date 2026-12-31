@@ -50,6 +50,13 @@
       "when": 1794673201439,
       "tag": "0006_camera_recipes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798691435117,
+      "tag": "0007_camera_display_order",
+      "breakpoints": true
     }
   ]
 }

@@ -38,7 +38,10 @@ export default async function ResourcePage({
   let rows: AdminRecord[];
   switch (resource) {
     case "cameras": {
-      rows = await db.select().from(cameras).orderBy(cameras.name);
+      rows = await db
+        .select()
+        .from(cameras)
+        .orderBy(cameras.displayOrder, cameras.name);
       const images = await db
         .select()
         .from(cameraImages)

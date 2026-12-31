@@ -39,7 +39,11 @@ export const getCatalog = cache(async (slug?: string) => {
         slug ? eq(cameras.slug, slug) : undefined,
       ),
     )
-    .orderBy(desc(cameras.isFeatured), desc(cameras.createdAt));
+    .orderBy(
+      desc(cameras.isFeatured),
+      asc(cameras.displayOrder),
+      desc(cameras.createdAt),
+    );
   if (!rows.length) return [];
   const ids = rows.map((r) => r.camera.id);
   const [images, prices, recipes] = await Promise.all([

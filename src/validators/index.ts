@@ -72,6 +72,7 @@ export const cameraSchema = z.object({
   quantity: z.coerce.number().int().min(0).max(1000),
   status: z.enum(["AVAILABLE", "RENTED", "MAINTENANCE", "INACTIVE"]),
   categoryId: z.uuid(),
+  displayOrder: z.coerce.number().int().min(0).max(1000000).default(100),
   isFeatured: z.boolean(),
   isActive: z.boolean(),
   images: cameraImagesSchema.optional(),
