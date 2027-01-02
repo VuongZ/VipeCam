@@ -6,9 +6,11 @@ import type { CatalogCamera } from "@/services/catalog";
 export function CameraCard({
   camera,
   imageCarousel = true,
+  showDescription = true,
 }: {
   camera: CatalogCamera;
   imageCarousel?: boolean;
+  showDescription?: boolean;
 }) {
   const primary =
     camera.images.find((image) => image.isPrimary) || camera.images[0];
@@ -30,7 +32,9 @@ export function CameraCard({
         <Link href={`/cameras/${camera.slug}`}>
           <h3>{camera.name}</h3>
         </Link>
-        <p className="camera-spec">{camera.shortDescription}</p>
+        {showDescription && (
+          <p className="camera-spec">{camera.shortDescription}</p>
+        )}
         <div className="card-bottom">
           <div>
             <span className="price">

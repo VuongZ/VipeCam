@@ -55,7 +55,12 @@ export default async function Home() {
               .filter((c) => c.isFeatured)
               .slice(0, 8)
               .map((c) => (
-                <CameraCard key={c.id} camera={c} imageCarousel={false} />
+                <CameraCard
+                  key={c.id}
+                  camera={c}
+                  imageCarousel={false}
+                  showDescription={false}
+                />
               ))}
           </div>
         ) : (

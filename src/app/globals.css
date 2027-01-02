@@ -1244,6 +1244,22 @@ td small {
 .admin-toolbar input {
   max-width: 420px;
 }
+.rental-date-filter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 190px)) auto auto;
+  justify-content: start;
+  align-items: end;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+@media (max-width: 940px) {
+  .rental-date-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rental-date-filter :is(input[type="date"], button) {
+    padding-inline: 6px;
+  }
+}
 .admin-form {
   margin-top: 25px;
   display: flex;

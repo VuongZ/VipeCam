@@ -13,11 +13,14 @@ import {
 } from "@/components/ui/sheet";
 import { money, dateLabel, statusLabels } from "@/lib/utils";
 import type { RentalRow } from "@/components/rental/history";
-import { transitions } from "@/services/booking-rules";
+import { todayInVietnam, transitions } from "@/services/booking-rules";
 import { updateRentalStatus } from "@/actions/admin";
 export function RentalsManager({ rentals }: { rentals: RentalRow[] }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const invalidRange = Boolean(from && to && from > to);
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, run] = useTransition();
   const router = useRouter();
@@ -25,6 +28,9 @@ export function RentalsManager({ rentals }: { rentals: RentalRow[] }) {
   const rows = rentals.filter(
     (r) =>
       (!status || r.status === status) &&
+      !invalidRange &&
+      (!from || r.endDate >= from) &&
+      (!to || r.startDate <= to) &&
       `${r.rentalCode} ${r.customerName} ${r.email} ${r.phone || ""} ${r.items.map((i) => i.cameraName).join(" ")}`
         .toLowerCase()
         .includes(query.toLowerCase()),
@@ -55,7 +61,50 @@ export function RentalsManager({ rentals }: { rentals: RentalRow[] }) {
           ))}
         </select>
       </div>
-      {rows.length ? (
+      <fieldset className="rental-date-filter">
+        <legend className="sr-only">Lọc theo thời gian thuê</legend>
+        <label>
+          Từ ngày
+          <input
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
+        </label>
+        <label>
+          Đến ngày
+          <input
+            type="date"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+          />
+        </label>
+        <Button
+          variant="outline"
+          onClick={() => {
+            const today = todayInVietnam();
+            setFrom(today);
+            setTo(today);
+          }}
+        >
+          Hôm nay
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={!from && !to}
+          onClick={() => {
+            setFrom("");
+            setTo("");
+          }}
+        >
+          Xóa lọc ngày
+        </Button>
+      </fieldset>
+      {invalidRange ? (
+        <p className="error-text" role="alert">
+          Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.
+        </p>
+      ) : rows.length ? (
         <div className="table-wrap">
           <table>
             <thead>
